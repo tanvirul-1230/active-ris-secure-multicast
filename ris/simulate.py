@@ -94,14 +94,14 @@ def fixed_markers(name, rng, n, put):
     weakest = np.minimum.accumulate(np.concatenate(ratios),axis=1)
     projected, energy = np.concatenate(site_power), np.concatenate(site_energy)
     for (panel,label), series in markers(name).items():
-        if name=='s11' and panel=='a':
+        if (name,panel) in (('s11','a'),('fig6','b')):
             continue
         for x in series.x:
-            if name=='fig6' and panel=='b':
+            if name=='s13':
                 group, level = label.split()
                 b = weakest[:,int(group[1:])-1]
                 r = np.maximum(0., (b-BASE.loads(power=x)[0]/norm)/2)
-                # Eq. (8) inverted in d_E, then the order statistic of SM p. 108.
+                # Eq. (8) inverted in d_E, then the order statistic of Supplement S4-II-D.
                 d = np.max(projected/np.maximum(r[:,None],1e-30)-energy,axis=1)
                 distances = BASE.user_m*(np.maximum(d,0)/DL)**(1/BASE.exponent)
                 q = 1-float(level)
@@ -264,7 +264,7 @@ def correlation(name, rng, n, put):
             u, norm = ch.direction(g,h,'P2')
             cut = ch.threshold(ch.user_ratios(h,u).min(1),norm)
             if k==256:
-                # SM pp. 100–102. Use a mixture of nominal draws and four
+                # Supplement S4-I. Use a mixture of nominal draws and four
                 # shifts of the first-branch residuals. Their sum is unchanged.
                 shifted, weights = ch.weak_row_shift(rng,h,u)
                 rare_cut = ch.threshold(ch.user_ratios(shifted,u).min(1),norm)
@@ -316,7 +316,7 @@ def receiver_comparison(rng, n, put):
 
 
 def size_and_pilots(rng, n, put):
-    """Eqs. (62), (S1.9), (S3.67), SM p. 106. Bracket each target on the tested grid."""
+    """Eqs. (62), (S1.9), (S3.67), Supplement S4-II-D. Bracket each target on the tested grid."""
     grid = np.array([32,48,64,96,128,160,192,256,320,384,512,768,1024,1536,2048])
     for m in range(2,17):
         estimates = {}
@@ -391,8 +391,11 @@ def simulate(name, blocks=BLOCKS, seed=SEED):
         cooperation(rng,blocks,put)
     elif name=='fig4':
         dependence(rng,blocks,put)
-    elif name in ('fig6','s11','s12'):
+    elif name in ('fig6','s11','s12','s13'):
         fixed_markers(name,rng,blocks,put)
+        if name=='fig6':
+            from .design import sweep
+            sweep(rng,blocks,put)
     elif name in ('fig7','ts43'):
         correlation(name,rng,blocks,put)
     elif name in ('s21','s45'):

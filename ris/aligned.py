@@ -72,7 +72,7 @@ def norm_atoms(k, intervals):
 
 @lru_cache(48)
 def atoms(k, m, delta, branches, resolution):
-    """Eqs. (S3.65)–(S3.67). Score masses with the b^A continuation on SM p. 63."""
+    """Eqs. (S3.65)–(S3.67). Score masses with the b^A continuation of Supplement S3-III."""
     knots, cells, intervals = resolution
     mu = P0/m/(1+delta)
     if branches == 1:
@@ -144,6 +144,21 @@ def prediction(k, rate=1., rho=None, two=False):
     pair = copula(corr, 2, True)
     return {'Multicast': joint, 'Union': m*po, 'Independent': -np.expm1(m*np.log1p(-po)),
             'Constant': pair(po)/po**2, 'Common': np.diff(pair(p))@y/po**2}
+
+
+def effective_users(k, m=4):
+    """Supplement S4, surface sounding. Number of users with the coherence of noisy P2 phases."""
+    b = KAPPA*(1+DL/k)
+    upper = [sp.gammaincc(s,b)*sp.gamma(s) for s in (1.5,.5)]
+    return m*np.pi/4*np.exp(-2*b)/(upper[0]-b*upper[1])**2
+
+
+def outage(k, m=4, site=FAR, noisy=False):
+    """Eq. (57) at the common threshold, exact cascades or one noisy pilot per element."""
+    share = effective_users(k,m) if noisy else m
+    b, p, g, w = atoms(k, share, DL/k, 2, (150,8192,256))
+    union = copula(covariance(share,DL/k)[1], m, False)(p)
+    return np.diff(union)@average_scores(b, g, w, k, site, 2)[0]
 
 
 @lru_cache(None)
@@ -224,7 +239,7 @@ def margin(m, zeta):
 
 
 def envelope(a, nu, u, m, delta=None):
-    """Eqs. (S3.68)–(S3.69), with the finite-size alternative of SM p. 64."""
+    """Eqs. (S3.68)–(S3.69), with the finite-size alternative of Supplement S3-III-B."""
     f = 1-(1-1/m)*nu
     g = 1-a-(1-1/m)*u*u/(4*f)
     z = .5-u/(4*np.sqrt(m)*f*np.sqrt(np.maximum(g*(1-nu)/f,1e-18)))

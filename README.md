@@ -35,10 +35,11 @@ The names are those of the paper: P0, P1 and P2 are the phase profiles, FC, C-MR
 | Fig. 3 | `figures.py fig3` | (a), (b) P0, 4 MRC users, K = 256, (c) K = 16, L = 8, d_E = 1, (d) P2, M = N = B = 2, A = 1, unit loads | 28 s | 30 s |
 | Fig. 4 | `figures.py fig4` | P2, FC, (a) unit user load, (b) to (d) 4 users, 10 m | 66 s | 53 s |
 | Fig. 5 | `figures.py fig5` | P2, 4 MRC users, FC, (a) 10 m, (b) 20 m, K = 64 | 59 s | 53 s |
-| Fig. 6 | `figures.py fig6` | P0, K = 256, NC-SC, (a) 20 m | 26 s | 21 s |
+| Fig. 6 | `figures.py fig6` | (a) P0, K = 256, NC-SC, 20 m, (b) P2 and max-min phases, 4 users, FC, 20 m | 21 s | 2 min |
 | Fig. 7 | `figures.py fig7` | P2, 4 users, FC, 20 m, (a) L = 4, (b) L = 2, 4, 8 | 25 s | 58 s |
 | Fig. S1.1 | `figures.py s11` | P0, K = 256 | 27 s | 27 s |
 | Fig. S1.2 | `figures.py s12` | P0, K = 256, 10 m | 30 s | 19 s |
+| Fig. S1.3 | `figures.py s13` | P0, K = 256, NC-SC, distance contours | 4 s | 4 s |
 | Fig. S2.1 | `figures.py s21` | P0, FC and C-MRC | 43 s | 32 s |
 | Fig. S2.2 | `figures.py s22` | K = 16, L = 8 | 43 s | 29 s |
 | Fig. S3.1 | `figures.py s31` | P0, P1, P2, 20 m, K = 64 and 256 | 23 s | 23 s |
@@ -52,7 +53,7 @@ The names are those of the paper: P0, P1 and P2 are the phase profiles, FC, C-MR
 | Table S2.1 | `figures.py ts21` | node counts | 22 s | – |
 | Table S2.2 | `figures.py ts22` | two groups of four antennas | 8 s | 6 s |
 | Table S3.1 | `figures.py ts31` | rates under P2 | 11 s | 11 s |
-| Table S4.1 | `figures.py ts41` | phase designs, K = 64, 20 m | 6 s | 34 s |
+| Table S4.1 | `figures.py ts41` | phase designs, K = 64, 20 m | 6 s | 1 min |
 | Table S4.2 | `figures.py ts42` | first sizes with 1% outage | 6 s | 8 s |
 | Table S4.3 | `figures.py ts43` | correlated eavesdroppers | 5 s | 9 s |
 | Table S4.4 | `figures.py ts44` | constant loads | 4 s | 7 s |
@@ -70,6 +71,6 @@ Times are for one process on a desktop processor with several runs at the same t
 | `ris/fixed.py` | outage under P0 and the gap between FC and C-MRC |
 | `ris/aligned.py`, `ris/saddle.py`, `ris/expansion.py` | outage, joint failures, exponents and sizes under P1 and P2 |
 | `ris/channels.py`, `ris/simulate.py` | channel simulation and sampling of rare events |
-| `ris/design.py` | phase designs of Table S4.1 |
+| `ris/design.py` | max-min phases from exact and noisy pilots, bound for all phases, Fig. 6(b) and Table S4.1 |
 | `ris/analysis.py`, `ris/series.py`, `ris/plots.py`, `ris/tables.py` | assignment of the analytical expressions to the panels, input, drawing and tables |
 | `data/` | plotted values, see `data/README.md` |

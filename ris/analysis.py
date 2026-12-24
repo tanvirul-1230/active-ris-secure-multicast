@@ -31,6 +31,8 @@ def evaluate(name, panel, label, x, points):
         k = 256 if name=='s42' and panel=='b' else 64
         return p2.net(k, label, x, p2.rates(k)[label])
     if name == 'fig6' and panel == 'b':
+        return p2.outage(int(x), noisy=label.endswith('noisy'))
+    if name == 's13':
         m, level = label.split()
         return fixed.contour(int(m[1:]), x, float(level))
     if name == 'fig6' or (name == 's11' and panel == 'b'):

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 DATA = Path(__file__).resolve().parents[1]/'data'
-FIGURES = ('fig3','fig4','fig5','fig6','fig7','s11','s12','s21','s22','s31',
+FIGURES = ('fig3','fig4','fig5','fig6','fig7','s11','s12','s13','s21','s22','s31',
            's41','s42','s43','s44','s45','s46')
 TABLES = ('tab2','ts21','ts22','ts31','ts41','ts42','ts43','ts44','ts45','ts46')
 

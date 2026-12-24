@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from ris import aligned, channels, fixed, laws
+from ris import aligned, channels, design, fixed, laws
 from ris.analysis import curves
 from ris.parameters import BASE, DL, FAR
 from ris.series import markers, references
@@ -43,8 +43,20 @@ class Reproduction(unittest.TestCase):
         np.testing.assert_allclose([laws.group_means(int(i))[1] for i in x.x],x.y,rtol=2e-4)
         pair = references('fig4')['b','Common']
         self.assertAlmostEqual(aligned.prediction(64)['Common'],pair.y[pair.x==64][0],places=4)
-        r = references('fig6')['b','M1 0.5']
+        r = references('s13')['a','M1 0.5']
         self.assertAlmostEqual(fixed.contour(1,r.x[0],.5),r.y[0],places=3)
+
+    def test_phase_designs(self):
+        """P2 with exact and noisy pilots against channels, and the order of the designs."""
+        for label in ('P2','P2 noisy'):
+            r = references('fig6')['b',label]
+            self.assertAlmostEqual(aligned.outage(64,noisy='noisy' in label),r.y[r.x==64][0],places=6)
+        drawn = design.acquired(np.random.default_rng(411),64,512)
+        for label in ('P2','P2 noisy'):
+            mean, se = stats(drawn[label])
+            self.assertLess(abs(mean-aligned.outage(64,noisy='noisy' in label)),5*se)
+        self.assertTrue(np.all(drawn['bound']<=drawn['max-min']+1e-14))
+        self.assertLess(drawn['max-min noisy'].mean(),.1*drawn['P2 noisy'].mean())
 
     def test_sizing(self):
         table = markers('ts42') | curves('ts42')

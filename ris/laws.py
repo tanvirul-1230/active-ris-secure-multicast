@@ -91,7 +91,7 @@ def kernel(c, power, order, depth=32):
 
 
 def selected_survival(r, k, d, groups=(2, 2)):
-    """Eqs. (S1.81), (S1.82) and the two-group denominator on SM p. 43."""
+    """Eqs. (S1.81), (S1.82) and the two-group denominator of Supplement S2-XI-C."""
     # For two groups D=d+W+dE/(d+X). Average exp(-zD) and D exp(-zD)
     # using E[1/(a+X)] = J_(0,K-1)(a). Poles have degree at most two.
     t = r/(1-r)

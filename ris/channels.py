@@ -114,7 +114,7 @@ def nominal(rng, count, k, m=4, profile='P2', d=DL):
 
 
 def tilted_batch(rng, n, k, m, d, tilt, branches, tag_only):
-    """Eqs. (S3.16)–(S3.18), (S3.27), (S3.93). Tagged-row sampling on SM pp. 100–103."""
+    """Eqs. (S3.16)–(S3.18), (S3.27), (S3.93). Tagged-row sampling, Supplement S4-I."""
     # Generate the first-hop magnitudes and the aligned sum of first branches.
     a, nu, lam, _ = tilt
     psi = transform(tilt,m)[0]

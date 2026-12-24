@@ -1,12 +1,15 @@
-"""Phase designs for Table S4.1."""
+"""Phase designs for Fig. 6(b) and Table S4.1."""
 import numpy as np
 from . import channels as ch
 from .laws import fc
 from .parameters import DL, FAR, KAPPA
 
 
+STAGES = (50,60,80,100,120,150)
+
+
 def objective(a, cov, phase, gamma):
-    """Eq. (7) and SM p. 65. Smooth minimum of log ratios and angle gradient."""
+    """Eq. (7) and Supplement S3-III-C. Smooth minimum of log ratios and angle gradient."""
     x = np.einsum('bmak,bk->bma',a,phase)
     y = np.einsum('bmij,bmj->bmi',cov,x)
     energy = ch.power(x)
@@ -21,10 +24,10 @@ def objective(a, cov, phase, gamma):
     return value, np.exp(worst), gradient
 
 
-def ascent(a, cov, phase):
-    """Eq. (7), numerical phase comparison on SM p. 65, six stages and 560 steps."""
-    best = np.zeros(len(a))
-    for stage, steps in enumerate((50,60,80,100,120,150),1):
+def ascent(a, cov, phase, stages=STAGES):
+    """Eq. (7), max-min phases, six stages and 560 steps by default. Best score and phases."""
+    best, phase = np.zeros(len(a)), phase.copy()
+    for stage, steps in enumerate(stages,1):
         gamma = 4**stage
         value, score, grad = objective(a,cov,phase,gamma)
         best = np.maximum(best,score)
@@ -56,11 +59,61 @@ def ascent(a, cov, phase):
                 if not len(active):
                     break
                 step[active] *= .5
-    return best
+    return best, phase
+
+
+def rounded(z, bits):
+    step = 2*np.pi/2**bits
+    return np.exp(1j*np.rint(np.angle(z)/step)*step)
+
+
+def acquire(rng, g, h):
+    """(S4.5)–(S4.7). Least-squares cascades of all receive branches from K common pilots."""
+    n, m, branches, k = h.shape
+    rows = h.reshape(n,m*branches,k)
+    root = np.linalg.cholesky(rows@ch.adj(rows)+DL*np.eye(m*branches))
+    error = np.sqrt(KAPPA/k)*(root@ch.cn(rng,n,m*branches,k))
+    return h*g[:,None,None,:]+error.reshape(h.shape)
+
+
+def acquired(rng, k, count, variants=False):
+    """Outage of P2 and max-min phases with exact and with noisy cascades, sites at 20 m."""
+    samples = {}
+    for start in range(0,count,128):
+        n = min(128,count-start)
+        g, h = ch.cn(rng,n,k), ch.cn(rng,n,4,2,k)
+        norm = ch.power(g)
+        g0 = g/np.sqrt(norm[:,None])
+        estimate = acquire(rng,g,h)
+        p2 = np.exp(-1j*np.angle(h[:,:,0].sum(1)*g))
+        noisy = np.exp(-1j*np.angle(estimate[:,:,0].sum(1)))
+        cov = h@ch.adj(h)+DL*np.eye(2)
+        mean = np.broadcast_to((k+DL)*np.eye(2),cov.shape)  # no channel knowledge beyond the pilots
+        scaled = estimate/np.sqrt(norm)[:,None,None,None]
+        wave = {'P2':p2, 'P2 noisy':noisy, 'max-min noisy':ascent(scaled,mean,noisy)[1]}
+        if variants:
+            wave['max-min noisy 20 steps'] = ascent(scaled,mean,noisy,(4,)*5)[1]
+            for bits in (1,2,3):
+                wave[f'max-min noisy {bits}-bit'] = rounded(wave['max-min noisy'],bits)
+        ratios = {key:ch.user_ratios(h,g0*z).min(1) for key,z in wave.items()}
+        if k<=64 and not variants:
+            ratios['max-min'] = ascent(h*g0[:,None,None,:],cov,p2)[0]
+            ratios['bound'] = spectral(h*abs(g0)[:,None,None,:],cov)
+        for key, b in ratios.items():
+            samples.setdefault(key,[]).append(fc(ch.threshold(b,norm),k,FAR))
+    return {key:np.concatenate(v) for key,v in samples.items()}
+
+
+def sweep(rng, count, put):
+    """Fig. 6(b), (S3.71), (S4.5)–(S4.8). Phase designs versus the surface size."""
+    from .simulate import stats
+    for k in (16,32,48,64,80,96):
+        for key, data in acquired(rng,k,count).items():
+            put('b',key,k,*stats(data))
 
 
 def spectral(a, cov):
-    """Eq. (S3.71). Minimum over 70 spectral trials on SM p. 65."""
+    """Eq. (S3.71). Minimum over 70 spectral trials, Supplement S3-III-C."""
     n, m, branches, k = a.shape
     white = np.linalg.solve(np.linalg.cholesky(cov),a)
     p, lam = np.full((n,k),1/k), np.full((n,m),1/m)
@@ -106,10 +159,13 @@ def compare(rng, count, put):
             return np.rint(angle/step)*step
 
         values = [score(0), score(-np.angle(g*h[:,0,0])), score(phase),
-                  ascent(a,cov,np.exp(-1j*np.angle(s))), spectral(a,cov)]
+                  ascent(a,cov,np.exp(-1j*np.angle(s)))[0], spectral(a,cov)]
         values.extend(score(quantize(phase,i)) for i in (1,2,3))
         values.extend([score(noisy),score(quantize(noisy,2))])
         samples.append(fc(ch.threshold(np.column_stack(values),norm[:,None]),k,FAR))
     labels = ('P0','P1','P2','iterative','spectral','1-bit','2-bit','3-bit','noisy','noisy+2-bit')
     for j, data in enumerate(np.concatenate(samples).T):
         put('a',labels[j],j,*stats(data))
+    for j, (key, data) in enumerate(acquired(rng,k,count,True).items(),8):
+        if j>9:  # P2 and noisy P2 are listed above
+            put('a',key,j,*stats(data))

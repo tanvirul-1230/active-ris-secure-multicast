@@ -31,10 +31,11 @@ LABELS = {
     'fig4':[(r'Load ratio, $\zeta$',r'$(2D_1-D_2)/D_1$',''), (SIZE,PAIR,'y'),
             (RATE,PAIR,'y'), (SIZE,'Multicast outage','y')],
     'fig5':[(SIZE,'Outage','y'),(LENGTH,NET,'x')],
-    'fig6':[(POWER,OUTAGE,''),(POWER,DIST,'')],
+    'fig6':[(POWER,OUTAGE,''),(SIZE,OUTAGE,'y')],
     'fig7':[(r'Amplitude correlation, $\rho$',OUTAGE,'y'),(RATE,'Critical correlation','')],
     's11':[(USERS,PNZ,'xy'),(POWER,OUTAGE,''),(DIST,OUTAGE,'y')],
     's12':[(USERS,PNZ,'xy')],
+    's13':[(POWER,DIST,'')],
     's21':[(r'Eavesdropper load, $d_E/K$','Outage gap','xy')]*3,
     's22':[(r'Eavesdropper noise, $d_E$','Relative gap','x'),('Tolerance','Settings accepted','')],
     's31':[(USERS,OUTAGE,'xy')]*2,
@@ -192,6 +193,15 @@ def panel(ax, name, p, lines, points):
             ax.plot([],[],'o-',color=INK,mfc='white',ms=4,label='MRC')
             ax.plot([],[],'s--',color=INK,mfc='white',ms=4,label='SCS')
     elif name=='fig6':
+        for key,c,symbol,ls in [('P2',BLUE,'o','-'),('P2 noisy',BLUE,'s','--'),('max-min',RED,'^','-'),
+                                ('max-min noisy',RED,'D','--'),('bound',INK,None,':')]:
+            if symbol:
+                draw(key,c,symbol,ls)
+            if (p,key) not in lines and (p,key) in points:  # simulated values joined
+                s = points[p,key]
+                ax.plot(s.x,s.y,ls=ls,color=c,lw=1.3,label='Bound (S3.71)' if key=='bound' else None)
+        ax.axhline(.01,color='#53646c',lw=.8)
+    elif name=='s13':
         for m,c,ls in [(1,INK,'-'),(4,RED,'--')]:
             for level,symbol in zip(['0.1','0.5','0.9'],'os^'):
                 draw(f'M{m} {level}',c,symbol,ls,label=f'$M={m}$, {level}',bars=True)
